@@ -6,10 +6,9 @@ HTTP-сервис на Go для статической проверки Python-
 
 Нужны Go 1.23 или новее и компилятор C для CGO. На Ubuntu можно использовать GCC из пакета `build-essential`, на Windows — MinGW-w64. Бэкенд работает без установленного Python.
 
-Из корня репозитория загрузи сабмодуль и запусти сервер.
+Из корня репозитория запусти сервер.
 
 ```bash
-git submodule update --init
 go run ./cmd/server
 ```
 
@@ -29,13 +28,15 @@ $env:CODE_REVIEW_ONNX_RUNTIME_LIBRARY = "C:\onnxruntime\lib\onnxruntime.dll"
 go run ./cmd/server
 ```
 
-Модель берётся из `Code-Review-Assistant/models/hurdle.onnx` внутри репозитория бэкенда. Git привязывает сабмодуль `Code-Review-Assistant` к конкретному коммиту ветки `feature/ai-slop-ml-model`. Можно указать другой путь к модели через `CODE_REVIEW_MODEL_PATH`. Если библиотека или модель недоступна, сервис пишет предупреждение при запуске и продолжает выдавать статические отчёты.
+При запуске бэкенд скачивает `hurdle.onnx` из [последнего стабильного релиза модели](https://github.com/HYG0/Code-Review-Assistant/releases/latest/download/hurdle.onnx) и сохраняет его в локальный кэш после проверки совместимости. Если загрузка или проверка завершилась ошибкой, сервер пробует открыть модель из кэша. Если библиотека ONNX Runtime или пригодная модель недоступна, сервис пишет предупреждение и продолжает выдавать статические отчёты.
+
+Чтобы использовать конкретный локальный файл, задай `CODE_REVIEW_MODEL_PATH`. Тогда бэкенд открывает этот файл напрямую.
 
 | Переменная | Значение по умолчанию |
 | --- | --- |
 | `HTTP_ADDR` | `127.0.0.1:8080` |
-| `CODE_REVIEW_ASSISTANT_DIR` | `Code-Review-Assistant` |
-| `CODE_REVIEW_MODEL_PATH` | `models/hurdle.onnx` внутри `CODE_REVIEW_ASSISTANT_DIR` |
+| `CODE_REVIEW_MODEL_CACHE_DIR` | `code-review-backend` внутри каталога кэша пользователя (`os.UserCacheDir()`) |
+| `CODE_REVIEW_MODEL_PATH` | Пустое значение включает загрузку из GitHub Releases |
 | `CODE_REVIEW_ONNX_RUNTIME_LIBRARY` | `onnxruntime.dll` на Windows, `libonnxruntime.so` на Ubuntu и других Linux или `libonnxruntime.dylib` на macOS |
 
 Для подключения бота задай ему полный адрес `CODE_REVIEW_API_URL=http://127.0.0.1:8080/api/v1/analyses`, если он запущен на том же компьютере.
@@ -53,7 +54,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/analyses \
 Для интеграционного теста с моделью укажи её путь. Библиотека берётся из `CODE_REVIEW_ONNX_RUNTIME_LIBRARY` или из путей поиска загрузчика.
 
 ```bash
-CODE_REVIEW_TEST_MODEL_PATH="$PWD/Code-Review-Assistant/models/hurdle.onnx" \
+CODE_REVIEW_TEST_MODEL_PATH="/абсолютный/путь/к/hurdle.onnx" \
 go test ./internal/httpapi -run TestONNXReport -v
 ```
 

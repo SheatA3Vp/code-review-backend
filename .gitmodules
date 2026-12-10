@@ -1,4 +1,0 @@
-[submodule "Code-Review-Assistant"]
-	path = Code-Review-Assistant
-	url = https://github.com/HYG0/Code-Review-Assistant.git
-	branch = feature/ai-slop-ml-model

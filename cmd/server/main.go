@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"syscall"
 	"time"
 
@@ -27,9 +26,7 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	assistantDir := envOr("CODE_REVIEW_ASSISTANT_DIR", "Code-Review-Assistant")
-	modelPath := envOr("CODE_REVIEW_MODEL_PATH", filepath.Join(assistantDir, "models", "hurdle.onnx"))
-	model, err := analysis.OpenONNXModel(modelPath, os.Getenv("CODE_REVIEW_ONNX_RUNTIME_LIBRARY"))
+	model, err := loadStartupModel(ctx, logger)
 	if err != nil {
 		logger.Warn("ONNX model is unavailable", "error", err)
 	} else {

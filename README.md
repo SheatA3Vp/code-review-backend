@@ -4,9 +4,12 @@ HTTP-сервис на Go для статической проверки Python-
 
 ## Запуск
 
-Нужны Go 1.23 или новее и компилятор C для CGO. На Ubuntu можно использовать GCC из пакета `build-essential`, на Windows — MinGW-w64. Бэкенд работает без установленного Python. Из корня репозитория запусти:
+Нужны Go 1.23 или новее и компилятор C для CGO. На Ubuntu можно использовать GCC из пакета `build-essential`, на Windows — MinGW-w64. Бэкенд работает без установленного Python.
+
+Из корня репозитория загрузи сабмодуль и запусти сервер.
 
 ```bash
+git submodule update --init
 go run ./cmd/server
 ```
 
@@ -26,12 +29,12 @@ $env:CODE_REVIEW_ONNX_RUNTIME_LIBRARY = "C:\onnxruntime\lib\onnxruntime.dll"
 go run ./cmd/server
 ```
 
-По умолчанию модель берётся из `models/hurdle.onnx` в соседнем репозитории `Code-Review-Assistant`. Можно указать другой путь через `CODE_REVIEW_MODEL_PATH`. Если загрузка библиотеки или модели пропущена из-за ошибки, сервис пишет предупреждение при запуске и продолжает выдавать статические отчёты.
+Модель берётся из `Code-Review-Assistant/models/hurdle.onnx` внутри репозитория бэкенда. Git привязывает сабмодуль `Code-Review-Assistant` к конкретному коммиту ветки `feature/ai-slop-ml-model`. Можно указать другой путь к модели через `CODE_REVIEW_MODEL_PATH`. Если библиотека или модель недоступна, сервис пишет предупреждение при запуске и продолжает выдавать статические отчёты.
 
 | Переменная | Значение по умолчанию |
 | --- | --- |
 | `HTTP_ADDR` | `127.0.0.1:8080` |
-| `CODE_REVIEW_ASSISTANT_DIR` | `../Code-Review-Assistant` |
+| `CODE_REVIEW_ASSISTANT_DIR` | `Code-Review-Assistant` |
 | `CODE_REVIEW_MODEL_PATH` | `models/hurdle.onnx` внутри `CODE_REVIEW_ASSISTANT_DIR` |
 | `CODE_REVIEW_ONNX_RUNTIME_LIBRARY` | `onnxruntime.dll` на Windows, `libonnxruntime.so` на Ubuntu и других Linux или `libonnxruntime.dylib` на macOS |
 
@@ -50,7 +53,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/analyses \
 Для интеграционного теста с моделью укажи её путь. Библиотека берётся из `CODE_REVIEW_ONNX_RUNTIME_LIBRARY` или из путей поиска загрузчика.
 
 ```bash
-CODE_REVIEW_TEST_MODEL_PATH="$PWD/../Code-Review-Assistant/models/hurdle.onnx" \
+CODE_REVIEW_TEST_MODEL_PATH="$PWD/Code-Review-Assistant/models/hurdle.onnx" \
 go test ./internal/httpapi -run TestONNXReport -v
 ```
 

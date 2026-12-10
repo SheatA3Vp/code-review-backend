@@ -27,7 +27,7 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	assistantDir := envOr("CODE_REVIEW_ASSISTANT_DIR", filepath.Join("..", "Code-Review-Assistant"))
+	assistantDir := envOr("CODE_REVIEW_ASSISTANT_DIR", "Code-Review-Assistant")
 	modelPath := envOr("CODE_REVIEW_MODEL_PATH", filepath.Join(assistantDir, "models", "hurdle.onnx"))
 	model, err := analysis.OpenONNXModel(modelPath, os.Getenv("CODE_REVIEW_ONNX_RUNTIME_LIBRARY"))
 	if err != nil {
